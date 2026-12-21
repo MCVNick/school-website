@@ -1,0 +1,59 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "school-website",
+  "main": "./worker/index.ts",
+  // Keep this date current when you upgrade Wrangler.
+  "compatibility_date": "2026-12-21",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.01
+    }
+  },
+  "vars": {
+    // Local `wrangler dev` also treats localhost as a development bypass.
+    // Keep this false in production. Never set it true on a deployed Worker.
+    "ADMIN_DEV_BYPASS": "false",
+    "STATIC_SITES_FEED_URL": "https://static.nicholasmcqueen.com/sites.json"
+  }
+
+  // ---------------------------------------------------------------------------
+  // Hyperdrive (self-hosted PostgreSQL on cluster-one)
+  //
+  // Leave this commented out until cluster-one is restored. `npx wrangler deploy`
+  // succeeds without it: public API routes return empty lists and the site still
+  // loads. Do NOT add Cloudflare D1 or R2 bindings.
+  //
+  // After the database is reachable from Cloudflare:
+  //   1. Confirm Postgres accepts connections (Cloudflare Tunnel or a public
+  //      hostname with TLS is typical for a home/server cluster).
+  //   2. Create a Hyperdrive config (replace the connection string; do not commit it):
+  //        npx wrangler hyperdrive create school-website-db \
+  //          --connection-string="postgres://USER:PASSWORD@HOST:5432/DBNAME"
+  //   3. Copy the returned Hyperdrive ID into the block below and uncomment it.
+  //   4. Apply sql/schema.sql to the database if the tables are not already present.
+  //   5. Redeploy: npx wrangler deploy
+  //
+  // Optional fallback without Hyperdrive (less ideal for Workers):
+  //   npx wrangler secret put DATABASE_URL
+  //
+  // "hyperdrive": [
+  //   {
+  //     "binding": "HYPERDRIVE",
+  //     "id": "<YOUR_HYPERDRIVE_ID>"
+  //   }
+  // ]
+  // ---------------------------------------------------------------------------
+}
